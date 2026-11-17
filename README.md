@@ -7,6 +7,17 @@ Authentication and access control for MLflow tracking servers: single sign-on (O
 
 It is an MLflow server plugin, installed as `mlflow-oidc-auth` and started with `--app-name oidc-auth`. The package keeps its original name; it has long since grown beyond OIDC.
 
+> [!NOTE]
+> **This is a fork** of [mlflow-oidc/mlflow-oidc-auth](https://github.com/mlflow-oidc/mlflow-oidc-auth), regularly merged with upstream.
+> It is not published to PyPI. On top of upstream it adds:
+>
+> - **Per-user storage quotas**: experiment creation, runs and artifact uploads are blocked over quota, with warning emails and an admin quota page (`QUOTA_*`)
+> - **Automatic trash cleanup** after a retention period, and experiment sizes in the UI
+> - **Configurable username/display-name claims** (`OIDC_USERNAME_FIELD`, `OIDC_DISPLAY_NAME_FIELD`) and display names throughout the UI
+> - **Token sync to an external secrets store** on token rotation (`USER_CREDENTIALS_SECRETS_*`)
+> - **Legal links** on the login page (`PRIVACY_POLICY_URL`, `TERMS_OF_SERVICE_URL`, `LEGALS_URL`)
+> - Smaller fixes for academic IdPs, user search and admin navigation
+
 ## Disclaimer
 
 This project is not affiliated with, endorsed by, or sponsored by the MLflow Project, Databricks, the Linux Foundation, or LF Projects, LLC.
