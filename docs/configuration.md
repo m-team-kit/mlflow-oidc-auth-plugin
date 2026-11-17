@@ -147,6 +147,27 @@ Both settings apply to browser login (OIDC and SAML) and to bearer auto-provisio
 | `EXTEND_MLFLOW_REAUTH` | Boolean | `true` | Inject a small script into MLflow's UI that, on any 401 response, sends the browser to the login flow under the deployment's base path and returns it to the current page (hash included) afterwards. The target is the provider picker (`oidc/ui/auth`), or the default provider's `/login` when `AUTOMATIC_LOGIN_REDIRECT` is on, the same choice the middleware makes for an unauthenticated page load. Without this, an expired session leaves the SPA rendering empty pages until a manual force-reload, because React Router intercepts URL-bar navigations as soft routing |
 | `EXTEND_MLFLOW_REDIRECT_ADMIN` | Boolean | `true` | Inject a small script into MLflow's UI that sends MLflow's built-in admin pages (`#/admin`, `#/admin/users/<name>`, `#/admin/roles/...`, `#/admin/ws?workspace=<name>`, `#/account`) to the matching page of this plugin's UI under `oidc/ui/`. Those pages are built for MLflow's own basic-auth RBAC and fail against this plugin. The redirect grants nothing: the target page applies its own authorization. It is injected only while `EXTEND_MLFLOW_MENU` or `EXTEND_MLFLOW_REAUTH` is on, so turning both off leaves MLflow's `index.html` untouched |
 | `DEFAULT_LANDING_PAGE_IS_PERMISSIONS` | Boolean | `true` | Use the permissions management page as the default landing page in the admin UI |
+| `PRIVACY_POLICY_URL` | String | None | Link to a privacy policy, shown under the login box. Hidden when unset |
+| `TERMS_OF_SERVICE_URL` | String | None | Link to terms of service, shown under the login box. Hidden when unset |
+| `LEGALS_URL` | String | None | Link to a legal notice / imprint, shown under the login box. Hidden when unset |
+
+### Storage Quotas
+
+Per-user storage quotas. Usage (run artifacts, logged-model and registered-model artifacts of non-deleted experiments) is charged to the user holding `MANAGE` on the experiment. Once a user is at or over their quota, creating experiments, creating runs in their experiments and uploading artifacts through the artifact proxy are refused with `403`; admins are never limited. Usage is updated incrementally on upload and fully recalculated by a background job. Admins set per-user quotas and soft caps from the quota page in the admin UI, which override the defaults below.
+
+| Variable | Type | Default | Description |
+|----------|------|---------|-------------|
+| `QUOTA_DEFAULT_BYTES` | Integer | None (unlimited) | Quota in bytes for users without an explicit quota. Unset means unlimited |
+| `QUOTA_SOFT_CAP_FRACTION` | Float | `0.9` | Fraction of the quota at which a warning email is sent (at most once per 24 hours) |
+| `QUOTA_RECONCILE_INTERVAL_S` | Integer | `3600` | Interval in seconds of the background job that recalculates every user's usage |
+| `QUOTA_TRASH_RETENTION_DAYS` | Integer | `30` | Soft-deleted experiments and runs older than this are permanently deleted, with their artifacts, by a daily background job |
+| `QUOTA_SMTP_HOST` | String | `localhost` | SMTP server for quota emails |
+| `QUOTA_SMTP_PORT` | Integer | `587` | SMTP port |
+| `QUOTA_SMTP_USERNAME` | String | None | SMTP username. Login is attempted only when both username and password are set |
+| `QUOTA_SMTP_PASSWORD` | String | None | SMTP password |
+| `QUOTA_SMTP_FROM` | String | `mlflow-quota@localhost` | Sender address of quota emails |
+| `QUOTA_SMTP_TLS` | Boolean | `true` | Use STARTTLS |
+| `DOMAIN` | String | None | Deployment domain, included in quota emails so users with access to several instances know which one is meant |
 
 ### Feature Flags
 
